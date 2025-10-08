@@ -298,22 +298,21 @@ class Fields
             }
 
             if ($endNode->parentNode) {
-
                 $frag = $dom->createDocumentFragment();
                 if ($logoType == 'site-header') {
-                    $frag->appendXML("<inserttwig>{% set siteLogo = get_image(options.header_logo_desktop) %}</inserttwig>");
+                    $frag->appendXML("<inserttwig>{% set siteLogo = options.site_logos.site_logo %}</inserttwig>");
                 } elseif ($logoType == 'site-footer') {
-                    $frag->appendXML("<inserttwig>{% set siteLogo = get_image(options.footer_logo) %}</inserttwig>");
+                    $frag->appendXML("<inserttwig>{% set siteLogo = options.site_logos.site_logo_footer %}</inserttwig>");
                 } elseif ($logoType == 'site-logo-alt') {
-                    $frag->appendXML("<inserttwig>{% set siteLogo = get_image(options.site_logo_alt) %}</inserttwig>");
+                    $frag->appendXML("<inserttwig>{% set siteLogo = options.site_logos.site_logo_alt %}</inserttwig>");
                 }
                 $frag->appendXML("<inserttwig>
-                {% set isSVG = siteLogo.post_mime_type == 'image/svg+xml' %}
-                {% set siteLogo = isSVG ? siteLogo.src : gt_image_mainsrc(siteLogo) %}
-                {% if isSVG %}
+                {# {% set isSVG = siteLogo.post_mime_type == 'image/svg+xml' %} #}
+		        {# {% set siteLogo = isSVG ? siteLogo.src : gt_image_mainsrc(siteLogo) %} #}
+                {% if isSVG and false %}
                     {{get_raw_svg(siteLogo.id, 'site-logo-container__site-logo')}}
                 {% else %}
-                    <img src='{{gt_image_mainsrc(siteLogo)}}' srcset='{{gt_image_srcset(siteLogo)}}' width='{{siteLogo.width}}' height='{{siteLogo.height}}' alt='{{siteLogo.alt|default(\"site-logo\")}}' class='{{blockClassName}}__site-logo style-svg'/>
+                    <img src='{{siteLogo.src}}' srcset='{{siteLogo.srcset}}' width='{{siteLogo.width}}' height='{{siteLogo.height}}' alt='{{siteLogo.alt|default(\"site-logo\")}}' class='{{blockClassName}}__site-logo style-svg'/>
                 {% endif %}
                 </inserttwig>");
 
