@@ -18,6 +18,7 @@ class Fields
         $html = self::wrapGradientOverlay($html);
         $html = self::formReplace($html);
         $html = self::siteCopyrightReplace($html);
+        $html = self::siteLogoReplace($html);
         return $html;
     }
     // Generic fields
@@ -257,6 +258,66 @@ class Fields
                 $copyright_notice = $dom->createTextNode("{{market_settings.site_copyright_notice|default('Pernod Ricard 2025')}}");
 
                 $endNode->parentNode->insertBefore($copyright_notice, $endNode);
+            }
+
+            foreach ($toRemove as $removalNode) {
+                if ($removalNode->parentNode) {
+                    $removalNode->parentNode->removeChild($removalNode);
+                }
+            }
+        }
+
+        return Utils::saveDom($dom);
+    }
+    // Site Logo Container
+    private static function siteLogoReplace(string $html): string
+    {
+        $dom = Utils::loadDom($html);
+        $xpath = new \DOMXPath($dom);
+        $nodes = $xpath->query('//*[@data-pattern-site-logo-container]');
+
+        foreach ($nodes as $node) {
+            $logoType = $node->getAttribute('data-pattern-site-logo-container');
+            [$startNode, $endNode] = Utils::findComments($node, 'site-logo-container');
+
+            if (!$startNode || !$endNode || !$logoType) {
+                continue;
+            }
+
+            $toRemove = [];
+            $current = $startNode;
+
+
+            while ($current !== null) {
+                $next = $current->nextSibling;
+                $toRemove[] = $current;
+                if ($current === $endNode) {
+                    break;
+                }
+                $current = $next;
+            }
+
+            if ($endNode->parentNode) {
+
+                $frag = $dom->createDocumentFragment();
+                if ($logoType == 'site-header') {
+                    $frag->appendXML("<inserttwig>{% set siteLogo = get_image(options.header_logo_desktop) %}</inserttwig>");
+                } elseif ($logoType == 'site-footer') {
+                    $frag->appendXML("<inserttwig>{% set siteLogo = get_image(options.footer_logo) %}</inserttwig>");
+                } elseif ($logoType == 'site-logo-alt') {
+                    $frag->appendXML("<inserttwig>{% set siteLogo = get_image(options.site_logo_alt) %}</inserttwig>");
+                }
+                $frag->appendXML("<inserttwig>
+                {% set isSVG = siteLogo.post_mime_type == 'image/svg+xml' %}
+                {% set siteLogo = isSVG ? siteLogo.src : gt_image_mainsrc(siteLogo) %}
+                {% if isSVG %}
+                    {{get_raw_svg(siteLogo.id, 'site-logo-container__site-logo')}}
+                {% else %}
+                    <img src='{{gt_image_mainsrc(siteLogo)}}' srcset='{{gt_image_srcset(siteLogo)}}' width='{{siteLogo.width}}' height='{{siteLogo.height}}' alt='{{siteLogo.alt|default(\"site-logo\")}}' class='{{blockClassName}}__site-logo style-svg'/>
+                {% endif %}
+                </inserttwig>");
+
+                $endNode->parentNode->insertBefore($frag, $endNode);
             }
 
             foreach ($toRemove as $removalNode) {
