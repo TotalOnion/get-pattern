@@ -299,9 +299,9 @@ class Fields
 
             if ($endNode->parentNode) {
                 $frag = $dom->createDocumentFragment();
-                if ($logoType == 'site-header') {
+                if ($logoType == 'site-logo') {
                     $frag->appendXML("<inserttwig>{% set siteLogo = options.site_logos.site_logo %}</inserttwig>");
-                } elseif ($logoType == 'site-footer') {
+                } elseif ($logoType == 'site-logo-footer') {
                     $frag->appendXML("<inserttwig>{% set siteLogo = options.site_logos.site_logo_footer %}</inserttwig>");
                 } elseif ($logoType == 'site-logo-alt') {
                     $frag->appendXML("<inserttwig>{% set siteLogo = options.site_logos.site_logo_alt %}</inserttwig>");
